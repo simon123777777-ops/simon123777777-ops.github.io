@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>守恒实验室</title>
+<style>
+:root{
+  --bg:#0c1210;--panel:#17201c;--panel-2:#24302a;--line:#3a4a42;--fg:#e7efe8;--mute:#93a399;
+  --amber:#e4b15a;--amber-2:#f3d7a6;--ink:#2a241b;--paper:#f3ead7;--paper-2:#e4d8c0;
+  --bad:#9d342c;--good:#1c7a46;
+  --clear:#d7e4ea;--blue:#2f6fbe;--sky:#7ec4ea;--ochre:#c9a24a;--rust:#8d3d28;
+  --purple:#6a2c91;--orange:#d46a1e;--chlorine:#c5d15a;--nox:#a34a32;--white:#f4f0e6;--inkc:#3a342c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+button,input{font:inherit}
+button:not(:disabled){cursor:pointer}
+.app{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+.brand{font-size:12px;letter-spacing:.14em;color:var(--amber)}
+h1{font-family:"Songti SC","Noto Serif SC",serif;font-size:36px;margin:4px 0 8px}
+.sub{color:var(--mute);margin:0 0 16px;line-height:1.55}
+.paper{background:var(--paper);color:var(--ink);border-radius:14px;padding:12px 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;text-align:left;width:100%;color:inherit}
+.card h2{margin:0;font-family:"Songti SC","Noto Serif SC",serif;font-size:18px;color:var(--amber-2)}
+.meta{color:var(--mute);font-size:13px;margin-top:4px}
+.locked{opacity:.45}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.btn{background:var(--amber);color:var(--ink);border:0;border-radius:12px;min-height:48px;padding:10px 14px;font-weight:650}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn:disabled{opacity:.4}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.scene{border-left:2px solid var(--amber);padding-left:12px;line-height:1.55;margin:8px 0}
+.beaker{position:relative;width:120px;height:136px;margin:8px auto}
+.rim{position:absolute;top:28px;left:8px;right:8px;height:8px;border:2px solid var(--amber);border-radius:999px}
+.glass{position:absolute;left:14px;right:14px;bottom:0;height:100px;overflow:hidden;border:2px solid var(--amber);border-top:0;border-radius:0 0 22px 22px;background:rgba(228,177,90,.08)}
+.liquid{position:absolute;left:2px;right:2px;bottom:2px;height:46%;border-radius:0 0 18px 18px;background:var(--liq);transition:background 1s}
+.play .liquid{background:var(--prod)}
+.flame,.bubble,.mote{position:absolute;display:none;border-radius:999px}
+.play[data-kind="flame"] .flame,.play[data-kind="bubble"] .bubble,.play[data-kind="precip"] .mote{display:block}
+.flame{bottom:58%;width:10px;height:24px;background:linear-gradient(var(--amber),transparent);animation:flick .3s infinite}
+.bubble{width:7px;height:7px;background:rgba(243,234,215,.8);animation:rise 1.4s linear infinite}
+.mote{top:18%;width:6px;height:6px;background:var(--mote);animation:fall 1.4s ease-in forwards}
+@keyframes flick{50%{transform:scaleY(1.15)}}
+@keyframes rise{from{bottom:20px;opacity:.9}to{bottom:88px;opacity:0}}
+@keyframes fall{from{transform:translateY(-20px);opacity:0}to{transform:translateY(16px);opacity:.9}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.shake{animation:shake .4s}
+.eq{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:4px 2px}
+.term{display:flex;flex-direction:column;align-items:center}
+.ctrl{display:flex}
+.ctrl button{width:36px;height:44px;border:0;background:var(--panel-2);color:var(--fg)}
+.ctrl button:first-child{border-radius:8px 0 0 8px}
+.ctrl button:last-child{border-radius:0 8px 8px 0}
+.coeff{width:44px;height:44px;border:1px solid var(--line);border-left:0;border-right:0;background:var(--bg);color:var(--fg);text-align:center;font-variant-numeric:tabular-nums}
+.formula{font-family:"Songti SC","Noto Serif SC",serif;font-size:17px;margin-top:4px}
+.note{font-size:12px;color:var(--mute)}
+.arrow{color:var(--amber);padding:0 4px 18px;text-align:center;font-size:12px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.opt{min-height:44px;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:10px}
+.opt.on{border-color:var(--amber);color:var(--amber-2);background:rgba(228,177,90,.12)}
+.ledger{margin-top:12px}
+.ledger h2{margin:0 0 6px;font-family:"Songti SC","Noto Serif SC",serif;font-size:16px}
+.line{display:grid;grid-template-columns:1fr auto auto;gap:12px;padding:6px 0;border-bottom:1px solid var(--paper-2);font-variant-numeric:tabular-nums}
+.ok{color:var(--good);font-weight:650}
+.bad{color:var(--bad);font-weight:650}
+.flash{background:#f3c7c0}
+.feedback{min-height:22px;text-align:center;color:var(--amber-2);margin:8px 0}
+.hint{background:#121915;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;line-height:1.5}
+.overlay{position:fixed;inset:0;background:rgba(6,8,7,.72);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.sheet{background:var(--paper);color:var(--ink);border-radius:18px;padding:18px;width:min(420px,100%)}
+.star{color:var(--amber);font-size:22px;letter-spacing:2px}
+.bar{height:4px;background:var(--panel-2);border-radius:99px;overflow:hidden;margin-top:4px}
+.bar>i{display:block;height:100%;background:var(--amber);transform-origin:left}
+.guide{text-align:center;color:var(--amber);font-size:14px;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const CHAPTERS = [{"name":"热身","blurb":"认识按钮和账本","levels":[{"scene":"氢气在氧气里安静燃烧。","left":[{"formula":"H2"},{"formula":"O2"}],"right":[{"formula":"H2O"}],"arrow":"点燃","answer":[2,1,2],"calm":40,"anim":"flame","tone":"clear","charge":false,"hints":["先看氢。它在左边和右边各只出现在一种物质里。","先把氢配平，再看氧。氧气里的氧是成对的。","氢气的系数已填成 2。"],"key":{"index":0,"value":2},"blank":null,"condition":{"correct":"点燃","options":["点燃","加热","电解"]}},{"scene":"红磷在空气里燃烧，生成白烟。","left":[{"formula":"P"},{"formula":"O2"}],"right":[{"formula":"P2O5"}],"arrow":"点燃","answer":[4,5,2],"calm":50,"anim":"flame","tone":"white","charge":false,"hints":["先看磷。产物里的磷是两个一组。","先让产物的磷变成偶数个磷原子，再配氧。","五氧化二磷的系数已填成 2。"],"key":{"index":2,"value":2},"blank":null,"condition":{"correct":"点燃","options":["点燃","加热","催化剂"]}},{"scene":"铝粉在氧气里剧烈燃烧。","left":[{"formula":"Al"},{"formula":"O2"}],"right":[{"formula":"Al2O3"}],"arrow":"点燃","answer":[4,3,2],"calm":50,"anim":"flame","tone":"clear","charge":false,"hints":["先看铝。氧化铝里铝是两个。","产物里的氧是 3 的倍数，氧气每次给偶数个氧。先把氧化铝的个数凑成偶数。","氧化铝的系数已填成 2。"],"key":{"index":2,"value":2},"blank":null,"condition":{"correct":"点燃","options":["点燃","加热","电解"]}},{"scene":"铁丝在纯氧中燃烧。","left":[{"formula":"Fe"},{"formula":"O2"}],"right":[{"formula":"Fe3O4"}],"arrow":"点燃","answer":[3,2,1],"calm":45,"anim":"flame","tone":"ink","charge":false,"hints":["先看铁。四氧化三铁里铁是三个一组。","可以先把产物定为 1，再配铁，最后核对氧是不是成对。","四氧化三铁的系数已填成 1。"],"key":{"index":2,"value":1},"blank":null,"condition":{"correct":"点燃","options":["点燃","加热","常温"]}},{"scene":"加热氯酸钾，放出氧气。","left":[{"formula":"KClO3"}],"right":[{"formula":"KCl"},{"formula":"O2"}],"arrow":"加热","answer":[2,2,3],"calm":50,"anim":"bubble","tone":"clear","charge":false,"hints":["先看氧。每个氯酸钾有 3 个氧，氧气是成对的。","先让左边的氧变成偶数，再配钾和氯。","氯酸钾的系数已填成 2。"],"key":{"index":0,"value":2},"blank":null,"condition":{"correct":"加热","options":["加热","点燃","电解"]}},{"scene":"钠投入水中，很快就反应。","left":[{"formula":"Na"},{"formula":"H2O"}],"right":[{"formula":"NaOH"},{"formula":"H2"}],"arrow":"","answer":[2,2,2,1],"calm":55,"anim":"bubble","tone":"clear","charge":false,"hints":["先看氢。水里有 2 个，氢氧化钠里有 1 个，氢气里有 2 个。","先让钠和水的系数相同，再看氢气够不够。","钠的系数已填成 2。"],"key":{"index":0,"value":2},"blank":null,"condition":null}]},{"name":"常见无机","blurb":"把常见反应配成最简比","levels":[{"scene":"铝片放进盐酸，有气体冒出。","left":[{"formula":"Al"},{"formula":"HCl"}],"right":[{"formula":"AlCl3"},{"formula":"H2"}],"arrow":"","answer":[2,6,2,3],"calm":50,"anim":"bubble","tone":"clear","charge":false,"hints":["先看氯。氯化铝里的氯是三个一组。","氯要能被盐酸整除。先把氯化铝凑成偶数个，再配氢。","盐酸的系数已填成 6。"],"key":{"index":1,"value":6},"blank":null,"condition":null},{"scene":"赤铁矿被一氧化碳还原。","left":[{"formula":"Fe2O3"},{"formula":"CO"}],"right":[{"formula":"Fe"},{"formula":"CO2"}],"arrow":"","answer":[1,3,2,3],"calm":55,"anim":"flame","tone":"rust","charge":false,"hints":["先看铁。氧化铁里铁是两个。","先把氧化铁定为 1，铁就是 2，再配碳和氧。","一氧化碳的系数已填成 3。"],"key":{"index":1,"value":3},"blank":null,"condition":{"correct":"高温","options":["高温","点燃","常温"]}},{"scene":"碳把二氧化硅里的硅换出来。","left":[{"formula":"C"},{"formula":"SiO2"}],"right":[{"formula":"Si"},{"formula":"CO"}],"arrow":"","answer":[2,1,1,2],"calm":50,"anim":"flame","tone":"ink","charge":false,"hints":["先看氧。二氧化硅有 2 个氧，一氧化碳只有 1 个。","先让一氧化碳是偶数个，再回头数碳。","一氧化碳的系数已填成 2。"],"key":{"index":3,"value":2},"blank":null,"condition":{"correct":"高温","options":["高温","加热","电解"]}},{"scene":"硫化氢在充足的氧气里燃烧。","left":[{"formula":"H2S"},{"formula":"O2"}],"right":[{"formula":"SO2"},{"formula":"H2O"}],"arrow":"点燃","answer":[2,3,2,2],"calm":60,"anim":"flame","tone":"clear","charge":false,"hints":["先看硫。左右的硫都是一个一个出现。","先让硫化氢和二氧化硫系数相同，配好氢，再用氧气补氧。","硫化氢的系数已填成 2。"],"key":{"index":0,"value":2},"blank":null,"condition":{"correct":"点燃","options":["点燃","加热","催化剂"]}},{"scene":"过氧化钠吸收二氧化碳，并放出气体。","left":[{"formula":"Na2O2"},{"formula":"CO2"}],"right":[{"formula":"Na2CO3"},{"formula":"O2"}],"arrow":"","answer":[2,2,2,1],"calm":60,"anim":"bubble","tone":"ochre","charge":false,"hints":["先看钠。过氧化钠和碳酸钠里都是两个钠。","先让这两种钠盐系数相同，再看碳，最后核对氧。","过氧化钠的系数已填成 2。"],"key":{"index":0,"value":2},"blank":null,"condition":null},{"scene":"乙醇充分燃烧。","left":[{"formula":"C2H5OH"},{"formula":"O2"}],"right":[{"formula":"CO2"},{"formula":"H2O"}],"arrow":"点燃","answer":[1,3,2,3],"calm":70,"anim":"flame","tone":"clear","charge":false,"hints":["先看碳。一分子乙醇里有 2 个碳。","先把乙醇定为 1，二氧化碳就是 2。配好氢之后，用氧气把氧补齐。","二氧化碳的系数已填成 2。"],"key":{"index":2,"value":2},"blank":null,"condition":{"correct":"点燃","options":["点燃","加热","电解"]}}]},{"name":"沉淀与气体","blurb":"复分解，看沉淀和气体","levels":[{"scene":"氯化钡溶液滴进硫酸钠。","left":[{"formula":"BaCl2"},{"formula":"Na2SO4"}],"right":[{"formula":"BaSO4"},{"formula":"NaCl"}],"arrow":"","answer":[1,1,1,2],"calm":40,"anim":"precip","tone":"white","charge":false,"hints":["先看钠。硫酸钠里是两个，氯化钠里是一个。","钡和硫酸根可以先按 1 比 1，再把钠补齐。","氯化钠的系数已填成 2。"],"key":{"index":3,"value":2},"blank":null,"condition":null},{"scene":"氯化铁溶液遇到氢氧化钠。","left":[{"formula":"FeCl3"},{"formula":"NaOH"}],"right":[{"formula":"Fe(OH)3"},{"formula":"NaCl"}],"arrow":"","answer":[1,3,1,3],"calm":45,"anim":"precip","tone":"rust","charge":false,"hints":["先看氯，或先看氢氧根。氯化铁里氯是三个。","把氯化铁定为 1，氢氧化钠和氯化钠就都是 3。","氢氧化钠的系数已填成 3。"],"key":{"index":1,"value":3},"blank":null,"condition":null},{"scene":"碳酸钠遇到盐酸，有气泡。","left":[{"formula":"Na2CO3"},{"formula":"HCl"}],"right":[{"formula":"NaCl"},{"formula":"H2O"},{"formula":"CO2"}],"arrow":"","answer":[1,2,2,1,1],"calm":55,"anim":"bubble","tone":"clear","charge":false,"hints":["先看钠。碳酸钠里钠是两个。","把碳酸钠定为 1，氯化钠就是 2。氢用来成水，碳酸根变成二氧化碳。","盐酸的系数已填成 2。"],"key":{"index":1,"value":2},"blank":null,"condition":null},{"scene":"硫酸铜溶液里滴入氢氧化钠，出现蓝色沉淀。","left":[{"formula":"CuSO4"},{"formula":"NaOH"}],"right":[{"formula":"Cu(OH)2"},{"formula":"Na2SO4"}],"arrow":"","answer":[1,2,1,1],"calm":45,"anim":"precip","tone":"blue","charge":false,"hints":["先看钠。硫酸钠里钠是两个。","硫酸铜和氢氧化铜都可以先定为 1，氢氧化钠就是 2。","氢氧化钠的系数已填成 2。"],"key":{"index":1,"value":2},"blank":null,"condition":null},{"scene":"氢氧化钙和磷酸反应。","left":[{"formula":"Ca(OH)2"},{"formula":"H3PO4"}],"right":[{"formula":"Ca3(PO4)2"},{"formula":"H2O"}],"arrow":"","answer":[3,2,1,6],"calm":70,"anim":"precip","tone":"white","charge":false,"hints":["先看钙。产物里钙是三个。","再看磷。磷酸里 1 个，产物里 2 个。这两边对齐之后再配水。","氢氧化钙的系数已填成 3。"],"key":{"index":0,"value":3},"blank":null,"condition":null},{"scene":"硫酸铝溶液与氢氧化钠混合。","left":[{"formula":"Al2(SO4)3"},{"formula":"NaOH"}],"right":[{"formula":"Al(OH)3"},{"formula":"Na2SO4"}],"arrow":"","answer":[1,6,2,3],"calm":60,"anim":"precip","tone":"white","charge":false,"hints":["先看铝。硫酸铝里铝是两个。","把硫酸铝定为 1，氢氧化铝就是 2，再按硫酸根去配氢氧化钠。","氢氧化钠的系数已填成 6。"],"key":{"index":1,"value":6},"blank":null,"condition":null}]},{"name":"氧化还原","blurb":"可以看化合价，不必写电子","levels":[{"scene":"二氧化锰与浓盐酸共热。","left":[{"formula":"MnO2"},{"formula":"HCl","note":"浓"}],"right":[{"formula":"MnCl2"},{"formula":"Cl2"},{"formula":"H2O"}],"arrow":"加热","answer":[1,4,1,1,2],"calm":60,"anim":"bubble","tone":"chlorine","charge":false,"hints":["先看锰。左右都是一个锰。","锰从 +4 降到 +2。一部分氯从 -1 升到 0，变成氯气。其余的氯留在氯化锰里。","浓盐酸的系数已填成 4。"],"key":{"index":1,"value":4},"blank":null,"condition":{"correct":"加热","options":["加热","点燃","常温"]}},{"scene":"铜与浓硝酸反应，出现红棕色气体。","left":[{"formula":"Cu"},{"formula":"HNO3","note":"浓"}],"right":[{"formula":"Cu(NO3)2"},{"formula":"NO2"},{"formula":"H2O"}],"arrow":"","answer":[1,4,1,2,2],"calm":70,"anim":"color","tone":"nox","charge":false,"hints":["先看铜。左右铜都是一个一个出现。","铜从 0 升到 +2。浓硝酸里的氮从 +5 降到 +4，变成二氧化氮。还有一部分硝酸只提供硝酸根。","浓硝酸的系数已填成 4。"],"key":{"index":1,"value":4},"blank":null,"condition":null},{"scene":"铜与稀硝酸反应，生成无色气体。","left":[{"formula":"Cu"},{"formula":"HNO3","note":"稀"}],"right":[{"formula":"Cu(NO3)2"},{"formula":"NO"},{"formula":"H2O"}],"arrow":"","answer":[3,8,3,2,4],"calm":80,"anim":"bubble","tone":"clear","charge":false,"hints":["先看氮变成了什么。稀硝酸被还原成一氧化氮。","铜从 0 升到 +2。氮从 +5 降到 +2，降得比浓硝酸更多，所以不再是 1 比 4。","铜的系数已填成 3。"],"key":{"index":0,"value":3},"blank":null,"condition":null},{"scene":"碳与浓硝酸共热。","left":[{"formula":"C"},{"formula":"HNO3","note":"浓"}],"right":[{"formula":"CO2"},{"formula":"NO2"},{"formula":"H2O"}],"arrow":"加热","answer":[1,4,1,4,2],"calm":55,"anim":"flame","tone":"nox","charge":false,"hints":["先看碳。左右的碳都可以先按一个来想。","碳从 0 升到 +4。氮从 +5 降到 +4。产物是二氧化碳和二氧化氮。","浓硝酸的系数已填成 4。"],"key":{"index":1,"value":4},"blank":null,"condition":{"correct":"加热","options":["加热","点燃","催化剂"]}},{"scene":"高锰酸钾与浓盐酸反应。","left":[{"formula":"KMnO4"},{"formula":"HCl","note":"浓"}],"right":[{"formula":"KCl"},{"formula":"MnCl2"},{"formula":"Cl2"},{"formula":"H2O"}],"arrow":"","answer":[2,16,2,2,5,8],"calm":100,"anim":"bubble","tone":"purple","charge":false,"hints":["先看锰。高锰酸钾里的锰要降价。","锰从 +7 降到 +2，每个锰降 5。氯从 -1 升到 0。先把高锰酸钾定为 2，电子数才好凑偶数。","高锰酸钾的系数已填成 2。"],"key":{"index":0,"value":2},"blank":null,"condition":null},{"scene":"黄铁矿在空气中煅烧。","left":[{"formula":"FeS2"},{"formula":"O2"}],"right":[{"formula":"Fe2O3"},{"formula":"SO2"}],"arrow":"高温","answer":[4,11,2,8],"calm":90,"anim":"flame","tone":"ink","charge":false,"hints":["先看铁。氧化铁里铁是两个。","铁从 +2 升到 +3，硫从 -1 升到 +4，氧从 0 降到 -2。可以先把氧化铁定为 2。","二硫化亚铁的系数已填成 4。"],"key":{"index":0,"value":4},"blank":null,"condition":{"correct":"高温","options":["高温","点燃","常温"]}}]},{"name":"缺项","blurb":"空格三选一，原子和电荷一起看","levels":[{"scene":"锌与氢离子反应，右边缺一种物质。","left":[{"formula":"Zn"},{"formula":"H[+]"}],"right":[{"formula":"Zn[2+]"},{"formula":""}],"arrow":"","answer":[1,2,1,1],"calm":50,"anim":"bubble","tone":"clear","charge":true,"hints":["先选右边缺的物质。想一想氢离子会变成什么。","锌从 0 升到 +2。氢从 +1 降到 0。缺的是单质气体，不是含氧的物质。","氢离子的系数已填成 2。"],"key":{"index":1,"value":2},"blank":{"at":3,"options":["H2","O2","H2O"],"correct":0},"condition":null},{"scene":"铜在酸性条件下与硝酸根反应，最右边缺一种物质。","left":[{"formula":"Cu"},{"formula":"H[+]"},{"formula":"NO3[-]"}],"right":[{"formula":"Cu[2+]"},{"formula":"NO"},{"formula":""}],"arrow":"","answer":[3,8,2,3,2,4],"calm":80,"anim":"color","tone":"blue","charge":true,"hints":["先选最右边缺的物质。酸里的氢，最后通常进水。","铜从 0 升到 +2。氮从 +5 降到 +2，变成一氧化氮。氢和多出来的氧要进同一种中性物质。","铜的系数已填成 3。"],"key":{"index":0,"value":3},"blank":{"at":5,"options":["H2O","NO2","H2"],"correct":0},"condition":null},{"scene":"酸性条件下，高锰酸根氧化亚铁离子。","left":[{"formula":"MnO4[-]"},{"formula":"Fe[2+]"},{"formula":"H[+]"}],"right":[{"formula":"Mn[2+]"},{"formula":"Fe[3+]"},{"formula":""}],"arrow":"","answer":[1,5,8,1,5,4],"calm":70,"anim":"color","tone":"purple","charge":true,"hints":["先选右边缺的物质。酸性条件下，氢离子会和氧结合。","锰从 +7 降到 +2。铁从 +2 升到 +3。高锰酸根里的氧要离开。","氢离子的系数已填成 8。"],"key":{"index":2,"value":8},"blank":{"at":5,"options":["H2O","OH[-]","H2"],"correct":0},"condition":null},{"scene":"高锰酸根氧化亚硫酸根，左边还缺一种物质。","left":[{"formula":"MnO4[-]"},{"formula":"SO3[2-]"},{"formula":""}],"right":[{"formula":"Mn[2+]"},{"formula":"SO4[2-]"},{"formula":"H2O"}],"arrow":"","answer":[2,5,6,2,5,3],"calm":80,"anim":"color","tone":"purple","charge":true,"hints":["产物里已经有水。先想左边缺的是维持酸性，还是碱性。","锰从 +7 降到 +2。硫从 +4 升到 +6。有水生成时，通常还有氢离子参加。","空格物质的系数已填成 6。"],"key":{"index":2,"value":6},"blank":{"at":2,"options":["H[+]","OH[-]","H2O"],"correct":0},"condition":null},{"scene":"加热时，氯气通入碱液，右边缺一种物质。","left":[{"formula":"Cl2"},{"formula":"OH[-]"}],"right":[{"formula":"Cl[-]"},{"formula":"ClO3[-]"},{"formula":""}],"arrow":"加热","answer":[3,6,5,1,3],"calm":90,"anim":"bubble","tone":"chlorine","charge":true,"hints":["氯气在热碱里会歧化。先选右边缺的那种中性物质。","一部分氯从 0 降到 -1，一部分从 0 升到 +5，变成氯酸根。氢氧根里的氢和氧要有去处。","氯气的系数已填成 3。"],"key":{"index":0,"value":3},"blank":{"at":4,"options":["H2O","H[+]","ClO[-]"],"correct":0},"condition":{"correct":"加热","options":["加热","常温","电解"]}},{"scene":"酸性条件下，重铬酸根氧化亚铁离子。","left":[{"formula":"Cr2O7[2-]"},{"formula":"Fe[2+]"},{"formula":"H[+]"}],"right":[{"formula":"Cr[3+]"},{"formula":"Fe[3+]"},{"formula":""}],"arrow":"","answer":[1,6,14,2,6,7],"calm":100,"anim":"color","tone":"orange","charge":true,"hints":["先选右边缺的物质。重铬酸根在酸里会把氧放出来。","铬从 +6 降到 +3。铁从 +2 升到 +3。七个氧要和氢离子一起进水。","氢离子的系数已填成 14。"],"key":{"index":2,"value":14},"blank":{"at":5,"options":["H2O","OH[-]","H2"],"correct":0},"condition":null}]},{"name":"离子方程式","blurb":"前两关认识电荷，后面再难一点","levels":[{"scene":"铜离子遇到氢氧根，生成沉淀。","left":[{"formula":"Cu[2+]"},{"formula":"OH[-]"}],"right":[{"formula":"Cu(OH)2"}],"arrow":"","answer":[1,2,1],"calm":40,"anim":"precip","tone":"blue","charge":true,"hints":["先看氢氧根。沉淀里有两个。","电荷也要平。铜离子是 +2，需要两个 -1 的氢氧根。","氢氧根的系数已填成 2。"],"key":{"index":1,"value":2},"blank":null,"condition":null},{"scene":"铁离子遇到氢氧根。","left":[{"formula":"Fe[3+]"},{"formula":"OH[-]"}],"right":[{"formula":"Fe(OH)3"}],"arrow":"","answer":[1,3,1],"calm":45,"anim":"precip","tone":"rust","charge":true,"hints":["先看氢氧根。氢氧化铁里有三个。","先把铁离子定为 1。电荷 +3，需要三个 -1。","氢氧根的系数已填成 3。"],"key":{"index":1,"value":3},"blank":null,"condition":null},{"scene":"碳酸根遇到氢离子，冒出气体。","left":[{"formula":"CO3[2-]"},{"formula":"H[+]"}],"right":[{"formula":"H2O"},{"formula":"CO2"}],"arrow":"","answer":[1,2,1,1],"calm":50,"anim":"bubble","tone":"clear","charge":true,"hints":["先看氢。碳酸根会变成二氧化碳和水。","电荷：碳酸根是 -2，需要两个 +1 的氢离子。","氢离子的系数已填成 2。"],"key":{"index":1,"value":2},"blank":null,"condition":null},{"scene":"铝离子与氨水反应。","left":[{"formula":"Al[3+]"},{"formula":"NH3·H2O"}],"right":[{"formula":"Al(OH)3"},{"formula":"NH4[+]"}],"arrow":"","answer":[1,3,1,3],"calm":55,"anim":"precip","tone":"white","charge":true,"hints":["先看铝。氢氧化铝里铝是一个。","一份氨水提供一个氢氧根。铝离子要三个。最后用铵根把电荷核对一遍。","氨水的系数已填成 3。"],"key":{"index":1,"value":3},"blank":null,"condition":null},{"scene":"铝在强碱里反应，放出气体。","left":[{"formula":"Al"},{"formula":"OH[-]"},{"formula":"H2O"}],"right":[{"formula":"AlO2[-]"},{"formula":"H2"}],"arrow":"","answer":[2,2,2,2,3],"calm":80,"anim":"bubble","tone":"clear","charge":true,"hints":["先看铝。偏铝酸根里铝是一个，但氢气常常会让铝变成偶数。","铝从 0 升到 +3。氢从 +1 降到 0。可以先让铝和偏铝酸根系数相同，再数氢。","铝的系数已填成 2。"],"key":{"index":0,"value":2},"blank":null,"condition":null},{"scene":"酸性条件下，高锰酸根氧化草酸根。","left":[{"formula":"MnO4[-]"},{"formula":"C2O4[2-]"},{"formula":"H[+]"}],"right":[{"formula":"Mn[2+]"},{"formula":"CO2"},{"formula":"H2O"}],"arrow":"","answer":[2,5,16,2,10,8],"calm":100,"anim":"color","tone":"purple","charge":true,"hints":["先看碳。每个草酸根里有 2 个碳。","锰从 +7 降到 +2，每个降 5。草酸根里的碳从 +3 升到 +4，每个草酸根升 2。先把电子数对齐。","高锰酸根的系数已填成 2。"],"key":{"index":0,"value":2},"blank":null,"condition":null}]}];
+const SUB="₀₁₂₃₄₅₆₇₈₉", SUP="⁰¹²³⁴⁵⁶⁷⁸⁹";
+const TONE={
+  clear:["#d7e4ea","#d7e4ea","#f4f0e6"],
+  blue:["#2f6fbe","#7ec4ea","#7ec4ea"],
+  sky:["#7ec4ea","#7ec4ea","#7ec4ea"],
+  ochre:["#c9a24a","#c9a24a","#f4f0e6"],
+  rust:["#c9a24a","#8d3d28","#8d3d28"],
+  purple:["#6a2c91","#d7e4ea","#f4f0e6"],
+  orange:["#d46a1e","#d7e4ea","#f4f0e6"],
+  chlorine:["#d7e4ea","#c5d15a","#c5d15a"],
+  nox:["#d7e4ea","#a34a32","#a34a32"],
+  white:["#d7e4ea","#f4f0e6","#f4f0e6"],
+  ink:["#3a342c","#3a342c","#3a342c"]
+};
+function showFormula(raw){
+  if(!raw) return "□";
+  const m=raw.match(/\[([0-9]*)([+-])\]$/);
+  const body=m?raw.slice(0,-m[0].length):raw;
+  const pretty=body.replace(/[0-9]+/g,d=>[...d].map(x=>SUB[x]).join(""));
+  if(!m) return pretty;
+  return pretty+(m[1]?[...m[1]].map(x=>SUP[x]).join(""):"")+(m[2]==="+"?"⁺":"⁻");
+}
+function parseFormula(raw){
+  const cm=raw.match(/\[([0-9]*)([+-])\]$/);
+  let charge=0, body=raw;
+  if(cm){ charge=(cm[1]?+cm[1]:1)*(cm[2]==="+"?1:-1); body=raw.slice(0,-cm[0].length); }
+  const atoms={};
+  addSeq(atoms, body, 1);
+  return {atoms, charge};
+}
+function addSeq(atoms, source, times){
+  let i=0;
+  function num(){ let s=""; while(i<source.length && /\d/.test(source[i])) s+=source[i++]; return s?+s:1; }
+  function group(){
+    const local={};
+    while(i<source.length && source[i]!==")"){
+      const c=source[i];
+      if(c==="·"||c==="."){ i++; const rest=group(); for(const k in rest) local[k]=(local[k]||0)+rest[k]; break; }
+      if(c==="("){ i++; const inner=group(); if(source[i]===")") i++; const n=num(); for(const k in inner) local[k]=(local[k]||0)+inner[k]*n; continue; }
+      const el=source.slice(i).match(/^[A-Z][a-z]?/);
+      if(!el){ i++; continue; }
+      i+=el[0].length; const n=num(); local[el[0]]=(local[el[0]]||0)+n;
+    }
+    return local;
+  }
+  const g=group();
+  for(const k in g) atoms[k]=(atoms[k]||0)+g[k]*times;
+}
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ const t=b; b=a%b; a=t; } return a||1; }
+function gcdAll(a){ return a.reduce((g,n)=>gcd(g,n)); }
+const KEY="conservation-lab-file-v1";
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||{levels:{},guided:false}; }catch(e){ return {levels:{},guided:false}; } }
+function save(s){ localStorage.setItem(KEY, JSON.stringify(s)); }
+let state=load(), view={name:"home"}, session=null;
+const idOf=(c,i)=>c+"-"+i;
+const done=(c,i)=>!!state.levels[idOf(c,i)];
+function chapterOpen(c){ return c===0 || CHAPTERS[c-1].levels.every((_,i)=>done(c-1,i)); }
+function levelOpen(c,i){ return chapterOpen(c) && (i===0 || done(c,i-1)); }
+function totalStars(){ return Object.values(state.levels).reduce((n,x)=>n+(x.stars||0),0); }
+function formulasOf(level, option){
+  const all=[...level.left,...level.right].map(t=>t.formula);
+  if(level.blank && option!=null) all[level.blank.at]=level.blank.options[option];
+  return all;
+}
+function compare(level, coeffs, option){
+  const formulas=formulasOf(level, option);
+  const leftN=level.left.length;
+  const counts=formulas.map(f=>f?parseFormula(f):{atoms:{},charge:0});
+  const L={}, R={}, keys=[];
+  let lc=0, rc=0;
+  function add(bag, t, n, chargeBag){
+    for(const k in t.atoms){ bag[k]=(bag[k]||0)+t.atoms[k]*n; if(!keys.includes(k)) keys.push(k); }
+    return t.charge*n;
+  }
+  counts.slice(0,leftN).forEach((t,i)=>lc+=add(L,t,coeffs[i]||0));
+  counts.slice(leftN).forEach((t,i)=>rc+=add(R,t,coeffs[leftN+i]||0));
+  const rows=keys.map(k=>({el:k,l:L[k]||0,r:R[k]||0,ok:(L[k]||0)===(R[k]||0)}));
+  const atomsOk=rows.every(x=>x.ok), chargeOk=lc===rc;
+  let judgement="ok";
+  if(!atomsOk || (level.charge && !chargeOk)) judgement="unbalanced";
+  else if(gcdAll(coeffs)>1) judgement="not-simple";
+  return {rows, lc, rc, chargeOk, judgement};
+}
+function starsFor(hints, elapsed, calm, revealed){
+  if(revealed || hints>=4) return 0;
+  if(hints===0) return elapsed<=calm?3:2;
+  if(hints===1) return elapsed<=calm?2:1;
+  return 1;
+}
+function eqText(level, coeffs, option){
+  const formulas=formulasOf(level, option), n=level.left.length;
+  const side=(start,count)=>Array.from({length:count},(_,i)=> (coeffs[start+i]||1)+" "+showFormula(formulas[start+i]||"")).join(" + ");
+  const mark=level.condition?.correct || level.arrow;
+  return side(0,n)+(mark?" —"+mark+"→ ":" → ")+side(n,level.right.length);
+}
+function openLevel(c,i){
+  const level=CHAPTERS[c].levels[i];
+  const n=level.left.length+level.right.length;
+  const prev=state.levels[idOf(c,i)];
+  session={c,i,coeffs:prev?.coeffs?.slice()||Array(n).fill(1), option:prev?prev.option:null, condition:null, hints:0, hintText:"", revealed:false, started:Date.now(), phase:"play", feedback:"", flash:false, stars:0, elapsed:0, best:prev?.stars||0};
+  view={name:"lab"}; render();
+}
+function setCoeff(idx, val){
+  session.coeffs[idx]=Math.max(1, Math.min(20, val|0 || 1));
+  session.feedback="";
+  if(session.c===0 && session.i===0 && session.coeffs[0]===2){ state.guided=true; save(state); }
+  render();
+}
+function useHint(){
+  const level=CHAPTERS[session.c].levels[session.i];
+  if(session.hints>=4 || session.phase!=="play") return;
+  session.hints++;
+  if(session.hints<=3){
+    session.hintText=level.hints[session.hints-1]||"";
+    if(session.hints===3) session.coeffs[level.key.index]=level.key.value;
+  } else {
+    session.coeffs=level.answer.slice();
+    if(level.blank) session.option=level.blank.correct;
+    if(level.condition) session.condition=level.condition.correct;
+    session.revealed=true;
+    session.hintText="完整答案已填上。这一次记 0 星。";
+    finish(0);
+    return;
+  }
+  render();
+}
+function react(){
+  const level=CHAPTERS[session.c].levels[session.i];
+  if(level.blank && session.option==null){ session.feedback="先选定空格里的物质"; render(); return; }
+  if(level.condition && !session.condition){ session.feedback="先标上反应条件"; render(); return; }
+  const j=compare(level, session.coeffs, session.option);
+  if(j.judgement==="unbalanced"){ session.feedback="还有没对齐的"; session.flash=true; render(); setTimeout(()=>{ if(session){session.flash=false; render();}}, 600); return; }
+  if(j.judgement==="not-simple"){ session.feedback="守恒了，但不是最简整数比"; render(); return; }
+  if(level.condition && session.condition!==level.condition.correct){ session.feedback="反应条件不对"; session.flash=true; render(); return; }
+  const elapsed=Math.round((Date.now()-session.started)/1000);
+  const stars=starsFor(session.hints, elapsed, level.calm, session.revealed);
+  const rec=state.levels[idOf(session.c,session.i)]||{};
+  state.levels[idOf(session.c,session.i)]={stars:Math.max(rec.stars||0, stars), coeffs:session.coeffs.slice(), option:session.option};
+  save(state);
+  session.stars=stars; session.elapsed=elapsed; session.best=state.levels[idOf(session.c,session.i)].stars;
+  session.phase="anim"; render();
+  setTimeout(()=>{ if(session){ session.phase="result"; render(); } }, 1500);
+}
+function finish(stars){
+  const level=CHAPTERS[session.c].levels[session.i];
+  const rec=state.levels[idOf(session.c,session.i)]||{};
+  state.levels[idOf(session.c,session.i)]={stars:Math.max(rec.stars||0, stars), coeffs:session.coeffs.slice(), option:session.option};
+  save(state);
+  session.stars=stars; session.elapsed=Math.round((Date.now()-session.started)/1000); session.best=state.levels[idOf(session.c,session.i)].stars;
+  session.phase="anim"; render();
+  setTimeout(()=>{ if(session){ session.phase="result"; render(); } }, 800);
+}
+function vessel(level, playing){
+  const tone=TONE[level.tone]||TONE.clear;
+  return `<div class="beaker ${playing?"play":""} ${session&&session.flash?"shake":""}" data-kind="${level.anim}" style="--liq:${tone[0]};--prod:${tone[1]};--mote:${tone[2]}">
+    <div class="rim"></div><div class="glass"><div class="liquid"></div>
+    <i class="flame" style="left:28%"></i><i class="flame" style="left:46%"></i>
+    <i class="bubble" style="left:30%"></i><i class="bubble" style="left:52%;animation-delay:.3s"></i>
+    <i class="mote" style="left:30%"></i><i class="mote" style="left:50%;animation-delay:.15s"></i><i class="mote" style="left:68%;animation-delay:.3s"></i>
+    </div></div>`;
+}
+function render(){
+  const app=document.getElementById("app");
+  if(view.name==="home") return renderHome(app);
+  if(view.name==="chapter") return renderChapter(app);
+  if(view.name==="record") return renderRecord(app);
+  renderLab(app);
+}
+function renderHome(app){
+  app.innerHTML=`<div class="top"><div class="brand">夜班</div><div style="color:var(--amber)">已收集 ${totalStars()} / 108</div></div>
+    <h1>守恒实验室</h1><p class="sub">配平成最简整数比，反应才会发生。进度只存在这台设备上。把这个文件发给别人，双击就能玩。</p>
+    ${CHAPTERS.map((ch,c)=>`<button class="card ${chapterOpen(c)?"":"locked"}" ${chapterOpen(c)?`onclick="goChapter(${c})"`:"disabled"}>
+      <h2>${c+1}. ${ch.name}</h2><div class="meta">${ch.blurb} · ${ch.levels.filter((_,i)=>done(c,i)).length}/6 关 · ${ch.levels.reduce((n,_,i)=>n+((state.levels[idOf(c,i)]||{}).stars||0),0)} 星${chapterOpen(c)?"":" · 未解锁"}</div>
+    </button>`).join("")}
+    <div class="row" style="margin-top:12px"><button class="btn ghost" onclick="goRecord()">实验记录</button></div>`;
+}
+function renderChapter(app){
+  const c=view.c, ch=CHAPTERS[c];
+  app.innerHTML=`<div class="top"><button class="btn ghost" onclick="goHome()">返回</button><div class="brand">${c+1}. ${ch.name}</div></div>
+    <p class="sub">${ch.blurb}</p>
+    ${ch.levels.map((lv,i)=>{ const open=levelOpen(c,i), rec=state.levels[idOf(c,i)];
+      return `<button class="card ${open?"":"locked"}" ${open?`onclick="openLevel(${c},${i})"`:"disabled"}><h2>第 ${i+1} 关</h2><div class="meta">${lv.scene}${rec?` · ${rec.stars} 星`:open?"":" · 未解锁"}</div></button>`;
+    }).join("")}`;
+}
+function renderRecord(app){
+  const rows=[];
+  CHAPTERS.forEach((ch,c)=>ch.levels.forEach((lv,i)=>{ const rec=state.levels[idOf(c,i)]; if(!rec) return;
+    rows.push(`<div class="card"><h2>${c+1}-${i+1} · ${rec.stars} 星</h2><div class="formula">${eqText(lv, rec.coeffs, rec.option)}</div></div>`);
+  }));
+  app.innerHTML=`<div class="top"><button class="btn ghost" onclick="goHome()">返回</button><div class="brand">实验记录</div></div>${rows.length?rows.join(""):`<p class="sub">还没有完成的实验。</p>`}`;
+}
+function renderLab(app){
+  const {c,i}=session, level=CHAPTERS[c].levels[i];
+  const formulas=formulasOf(level, session.option);
+  const cmp=compare(level, session.coeffs, session.option);
+  const remain=Math.max(0, level.calm-(Date.now()-session.started)/1000);
+  const ratio=Math.max(0, Math.min(1, remain/level.calm));
+  const coeff=(idx)=>`<span class="term"><span class="ctrl"><button onclick="bump(${idx},-1)">−</button><input class="coeff" inputmode="numeric" value="${session.coeffs[idx]}" onchange="typed(${idx}, this.value)"><button onclick="bump(${idx},1)">+</button></span><span class="formula">${showFormula(formulas[idx])}${(idx<level.left.length?level.left[idx]:level.right[idx-level.left.length])?.note?`<span class="note">(${(idx<level.left.length?level.left[idx]:level.right[idx-level.left.length]).note})</span>`:""}</span></span>`;
+  const left=level.left.map((_,idx)=>`${idx?`<span class="arrow">+</span>`:""}${coeff(idx)}`).join("");
+  const right=level.right.map((_,idx)=>`${idx?`<span class="arrow">+</span>`:""}${coeff(level.left.length+idx)}`).join("");
+  const mark=level.condition ? (session.condition||"条件") : (level.arrow||"");
+  const blank=level.blank?`<div class="opts">${level.blank.options.map((o,oi)=>`<button class="opt ${session.option===oi?"on":""}" onclick="pick(${oi})">${showFormula(o)}</button>`).join("")}</div>`:"";
+  const cond=level.condition?`<div class="opts">${level.condition.options.map(o=>`<button class="opt ${session.condition===o?"on":""}" onclick="pickCond('${o}')">${o}</button>`).join("")}</div>`:"";
+  const rows=cmp.rows.map(r=>`<div class="line ${r.ok?"ok":"bad"} ${session.flash&&!r.ok?"flash":""}"><span>${r.el}</span><span>左 ${r.l}</span><span>右 ${r.r}</span></div>`).join("");
+  const charge=level.charge?`<div class="line ${cmp.chargeOk?"ok":"bad"} ${session.flash&&!cmp.chargeOk?"flash":""}"><span>电荷</span><span>左 ${cmp.lc}</span><span>右 ${cmp.rc}</span></div>`:"";
+  const guide=c===0&&i===0&&!state.guided?`<div class="guide">先把氢气的系数改成 2</div>`:"";
+  app.innerHTML=`<div class="top"><button class="btn ghost" onclick="goChapter(${c})">返回</button><div class="brand">${c+1}-${i+1}</div></div>
+    <div class="meta">从容 ${remain>0?Math.ceil(remain)+" 秒":"已超过从容时间"}</div><div class="bar"><i style="transform:scaleX(${ratio})"></i></div>
+    <p class="scene">${level.scene}</p>
+    ${vessel(level, session.phase==="anim")}
+    <div class="eq">${left}<span class="arrow">${mark}<br>→</span>${right}</div>
+    ${blank}${cond}${guide}
+    <div class="paper ledger"><h2>守恒账本</h2>${rows}${charge}</div>
+    ${session.hintText?`<div class="hint">${session.hintText}</div>`:""}
+    <div class="feedback">${session.feedback||""}</div>
+    <div class="row"><button class="btn" onclick="react()" ${session.phase!=="play"?"disabled":""}>开始反应</button><button class="btn ghost" onclick="useHint()" ${session.phase!=="play"||session.hints>=4?"disabled":""}>提示 ${session.hints}/4</button></div>
+    ${session.phase==="result"?`<div class="overlay"><div class="sheet"><h3>反应完成</h3><div class="star">${"★★★".slice(0,session.stars)+"☆☆☆".slice(session.stars)}</div><p>本关 ${session.stars} 星 · 最好 ${session.best} 星 · 用时 ${session.elapsed}s</p><p>${eqText(level, session.coeffs, session.option)}</p><div class="row"><button class="btn ghost" onclick="openLevel(${c},${i})">再来一次</button><button class="btn" onclick="afterClear()">继续</button></div></div></div>`:""}`;
+}
+function afterClear(){ const {c,i}=session; if(i<5) openLevel(c,i+1); else if(c<5) goChapter(c+1); else goHome(); }
+function goHome(){ view={name:"home"}; session=null; render(); }
+function goChapter(c){ view={name:"chapter",c}; session=null; render(); }
+function goRecord(){ view={name:"record"}; session=null; render(); }
+function bump(idx,d){ setCoeff(idx, session.coeffs[idx]+d); }
+function typed(idx,v){ setCoeff(idx, parseInt(v,10)||1); }
+function pick(oi){ session.option=oi; session.feedback=""; render(); }
+function pickCond(v){ session.condition=v; session.feedback=""; render(); }
+setInterval(()=>{ if(view.name==="lab" && session && session.phase==="play") render(); }, 500);
+render();
+</script>
+</body>
+</html>
